@@ -1,5 +1,4 @@
 
-cat > .github/workflows/ci.yml <<'EOF'
 name: PortPower AI CI
 
 on:
@@ -54,4 +53,3 @@ jobs:
         run: |
           npm --prefix services/vessel-api run build
           npm --prefix services/vessel-api test
-EOF
