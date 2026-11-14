@@ -1,3 +1,5 @@
+
+cat > .github/workflows/ci.yml <<'EOF'
 name: PortPower AI CI
 
 on:
@@ -5,6 +7,7 @@ on:
     branches:
       - main
       - integration/deployment
+
   pull_request:
     branches:
       - main
@@ -46,6 +49,9 @@ jobs:
           npm --prefix apps/web run lint
 
       - name: Build and test backend
+        env:
+          SESSION_SECRET: "ci-test-only-session-secret-not-for-production-2026"
         run: |
           npm --prefix services/vessel-api run build
           npm --prefix services/vessel-api test
+EOF
