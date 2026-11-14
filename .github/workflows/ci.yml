@@ -1,0 +1,51 @@
+name: PortPower AI CI
+
+on:
+  push:
+    branches:
+      - main
+      - integration/deployment
+  pull_request:
+    branches:
+      - main
+      - integration/deployment
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            services/vessel-api/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix apps/web
+          npm ci --prefix services/vessel-api
+
+      - name: Test scheduling core
+        run: npm --prefix packages/core test
+
+      - name: Build and test frontend
+        run: |
+          npm --prefix apps/web run build
+          npm --prefix apps/web test
+          npm --prefix apps/web run lint
+
+      - name: Build and test backend
+        run: |
+          npm --prefix services/vessel-api run build
+          npm --prefix services/vessel-api test
