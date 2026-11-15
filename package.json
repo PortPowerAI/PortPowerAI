@@ -1,0 +1,12 @@
+{
+  "name": "portpowerai",
+  "private": true,
+  "workspaces": [
+    "packages/core",
+    "services/vessel-api"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=services/vessel-api",
+    "start": "npm run start --workspace=services/vessel-api"
+  }
+}
