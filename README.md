@@ -1,5 +1,10 @@
 # PortPowerAI — Offline Demo MVP
 
+Render deployment: see [the production runbook](docs/RENDER_DEPLOYMENT.md) and
+`render.yaml.example`. Production reuses the existing database and validates its
+schema without migrations or seeds at startup. Run `npm run db:check` from
+`services/vessel-api` after building for a read-only connectivity/schema check.
+
 ## Shared FCFS scheduler
 
 `scheduleFcfs(input, assumptions)` is exported by `packages/core`. It is a pure

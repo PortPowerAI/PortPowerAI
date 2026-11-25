@@ -22,6 +22,7 @@
   },
   "type": "module",
   "scripts": {
+    "db:check": "node dist/scripts/checkProductionDatabase.js",
     "predb:migrate": "npm run build",
     "db:migrate": "node dist/operations/migrate.js",
     "build:core": "tsc -p ../../packages/core/tsconfig.json",

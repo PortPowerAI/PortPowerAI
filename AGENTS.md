@@ -38,11 +38,12 @@ Read `docs/TECHNICAL_SPEC.md`, `docs/API_AND_DATA_CONTRACTS.md` and `docs/TASK_B
 - Apply operations migrations without starting AIS (from `services/vessel-api`):
   `npm run db:migrate`.
 - Vessel backend (from `services/vessel-api`): `npm run build`, `npm test`, `npm run dev`.
-- `npm install`
-- `npm run dev --workspace apps/web`
-- `npm run test --workspace packages/core`
-- `npm run build --workspace apps/web`
-- `python -m pytest services/ai-api/tests`
+- Install from root: `npm ci --prefix apps/web` and `npm ci --prefix services/vessel-api`.
+- Frontend from root: `npm run dev --prefix apps/web`, `npm run build --prefix apps/web`.
+- Core from root: `npm test --prefix packages/core` (backend dependencies required).
+- Production database preflight (after backend build, from `services/vessel-api`):
+  `npm run db:check` (read-only; no migrations, seeds, or AIS).
+- There is no root npm workspace or implemented `services/ai-api` test suite.
 
 If actual workspace scripts differ, update `README.md` and this file rather than pretending the commands work.
 

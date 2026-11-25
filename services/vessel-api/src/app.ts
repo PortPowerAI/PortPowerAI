@@ -14,9 +14,19 @@ import optimizationRoutes from "./routes/optimizationRoutes.js";
 
 export const app = express();
 
+// Render terminates HTTPS at its reverse proxy. Configure before sessions.
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 // Middleware
-app.use(cors());
+// Browser API calls use the frontend's same-origin /api rewrite in production.
+if (process.env.NODE_ENV !== "production") app.use(cors());
 app.use(express.json());
+app.use("/api", (_req, res, next) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  next();
+});
 
 // PostgreSQL-backed sessions
 app.use(sessionMiddleware);

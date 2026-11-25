@@ -2,6 +2,13 @@
 
 ## Owners
 
+### INT-03 — Render deployment readiness (user-assigned DevOps scope)
+Production proxy/session setup, same-origin API routing, existing-database
+read-only startup checks, deployment configuration and regression tests.
+Allowed edits: backend production setup/tests, root Render template, deployment
+docs and command documentation. No UI, scheduling algorithm, migrations or seeds.
+Merge and deployment require explicit user approval.
+
 ### SCHED-02 — pure deterministic FCFS scheduler
 User-assigned scope: shared core types, scheduler, unit tests, exports and docs.
 No UI, API, or database changes. Validate ETA ordering, berth/equipment/vessel
