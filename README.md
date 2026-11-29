@@ -23,7 +23,7 @@ Rather than following a one-size-fits-all approach, **PortPowerAI is designed to
 
 Our goal is to provide ports of all sizes with a scalable, adaptable platform that improves operational visibility, coordinates resources, and supports smarter, data-driven scheduling decisions.
 
----
+
 
 ## Command Center
 
@@ -42,7 +42,7 @@ It provides:
 
 The dashboard distinguishes live AIS observations from manager-entered operational records.
 
----
+
 
 ## Live Vessel Intelligence
 
@@ -60,7 +60,7 @@ Operators can:
 
 AIS observations represent reported vessel positions, not guaranteed real-time locations.
 
----
+
 
 ## Planning Calendar & Scheduling Optimizer
 
@@ -93,7 +93,7 @@ The current scheduler uses a deterministic, constraint-aware first-come-first-se
 
 **Generated schedules are read-only drafts.** They are not automatically dispatched or saved as confirmed operational assignments.
 
----
+
 
 ## Port-Specific Operations
 
@@ -111,7 +111,7 @@ Each workspace maintains its own operational records, including vessel arrivals,
 
 Our longer-term vision is to make the platform configurable for ports of different sizes without building an entirely separate application for each facility.
 
----
+
 
 ## Core Features
 
@@ -126,7 +126,7 @@ Our longer-term vision is to make the platform configurable for ports of differe
 | Scheduling Optimizer | Resource-constrained FCFS scheduling drafts |
 | Manager Authentication | Port-specific access with PostgreSQL-backed sessions |
 
----
+
 
 ## Technology Stack
 
@@ -141,7 +141,7 @@ Our longer-term vision is to make the platform configurable for ports of differe
 | Scheduling | Deterministic constraint-aware FCFS |
 | Frontend Hosting | Vercel |
 
----
+
 
 ## Live Demo
 
@@ -153,7 +153,7 @@ The deployed frontend provides access to the platform interface. Live vessel int
 
 A recorded demonstration covering the command center, live vessel tracking, berth and equipment management, and scheduling optimizer will be added here.
 
----
+
 
 ## Current Development
 
@@ -168,7 +168,7 @@ Current limitations include:
 - Generated scheduling drafts are not automatically dispatched or persisted.
 - Detailed maintenance windows, workforce scheduling, physical berth-fit validation, and energy optimization remain areas for future development.
 
----
+
 
 ## Future Direction
 
@@ -185,7 +185,7 @@ Potential development areas include:
 
 Our long-term objective is to help ports reduce operational complexity, improve resource coordination, and make more efficient use of their infrastructure.
 
----
+
 
 ## Team LIMEN
 
@@ -193,7 +193,6 @@ PortPowerAI originated during the University of Southern Mississippi's Blue Econ
 
 The project has continued beyond the initial prototype as we explore its potential commercial applications and opportunities to work with port operators.
 
----
 
 <div align="center">
 
