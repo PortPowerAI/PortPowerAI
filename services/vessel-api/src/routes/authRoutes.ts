@@ -174,6 +174,9 @@ router.post("/logout", (req, res) => {
 
     res.clearCookie("portpower.sid", {
       path: "/",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
     });
 
     res.json({

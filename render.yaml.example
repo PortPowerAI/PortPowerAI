@@ -1,0 +1,49 @@
+# Review template only: replace the API hostname and confirm the existing service
+# names/region before saving as render.yaml or applying settings in the dashboard.
+# Do not sync/create/deploy until approved. No database resources are managed here.
+services:
+  - type: web
+    name: portpowerai-api
+    runtime: node
+    plan: starter
+    repo: https://github.com/PortPowerAI/PortPowerAI
+    branch: main
+    region: oregon
+    numInstances: 1
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev --prefix services/vessel-api && npm run build --prefix services/vessel-api
+    startCommand: npm start --prefix services/vessel-api
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.1
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: AISSTREAM_API_KEY
+        sync: false
+  - type: web
+    name: portpowerai-web
+    runtime: static
+    repo: https://github.com/PortPowerAI/PortPowerAI
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev --prefix apps/web && npm run build --prefix apps/web
+    staticPublishPath: apps/web/dist
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.1
+    routes:
+      - type: rewrite
+        source: /api/*
+        destination: https://replace-with-api-service.example.invalid/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /api/*
+        name: Cache-Control
+        value: private, no-store

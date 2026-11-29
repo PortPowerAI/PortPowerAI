@@ -27,7 +27,8 @@ export const sessionMiddleware = session({
   store: new PgSession({
     pool,
     tableName: "user_sessions",
-    createTableIfMissing: true,
+    // Production reuses the existing schema; deployment must not create tables.
+    createTableIfMissing: process.env.NODE_ENV !== "production",
   }),
 
   cookie: {
