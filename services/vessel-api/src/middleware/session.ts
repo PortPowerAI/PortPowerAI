@@ -19,6 +19,8 @@ if (!sessionSecret || sessionSecret.length < 32) {
 export const sessionMiddleware = session({
   name: "portpower.sid",
 
+  proxy: true,
+
   secret: sessionSecret,
 
   resave: false,
