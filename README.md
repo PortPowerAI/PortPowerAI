@@ -1,7 +1,5 @@
 
-<div align="center">
 
-<img src="assests/logo.png" alt="PortPowerAI Logo" width="240">
 
 # PortPowerAI
 
