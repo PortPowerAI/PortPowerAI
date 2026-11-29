@@ -13,8 +13,6 @@
 
 </div>
 
----
-
 ## Overview
 
 PortPowerAI is a customizable port operations intelligence platform that brings vessel tracking, berth management, equipment availability, and scheduling together in one unified workspace.
