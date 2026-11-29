@@ -9,7 +9,6 @@
 
 [Live Platform](https://port-power-ai-nu.vercel.app)
 
-</div>
 
 ## Overview
 
