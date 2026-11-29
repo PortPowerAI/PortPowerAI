@@ -64,7 +64,7 @@ AIS observations represent reported vessel positions, not guaranteed real-time l
 
 ## Planning Calendar & Scheduling Optimizer
 
-![PortPowerAI Planning Calendar](assests/calendar.png)
+![PortPowerAI Planning Calendar](assests/calender.png)
 
 The planning calendar provides a unified view of vessel arrivals, berth utilization, and equipment assignments.
 
