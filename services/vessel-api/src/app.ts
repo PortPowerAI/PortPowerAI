@@ -14,6 +14,7 @@ import optimizationRoutes from "./routes/optimizationRoutes.js";
 
 export const app = express();
 app.set("trust proxy", 1);
+app.disable("etag");
 
 // Middleware
 // Browser API calls use the frontend's same-origin /api rewrite in production.
