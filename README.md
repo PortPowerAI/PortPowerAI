@@ -21,7 +21,7 @@ Every port operates differently. A high-traffic port such as PortMiami faces dif
 
 Rather than following a one-size-fits-all approach, **PortPowerAI is designed to be customized for each port's specific operational needs**, allowing port managers to configure their workspaces around their own vessel arrivals, berth capacities, equipment fleets, and resource constraints.
 
-Our goal is to provide ports of all sizes with a scalable, adaptable platform that improves operational visibility, coordinates resources, and supports smarter, data-driven scheduling decisions.
+Our goal is to provide ports of all sizes with a scalable, adaptable platform that improves operational visibility, coordinates resources, and supports smarter, data driven scheduling decisions.
 
 
 
