@@ -43,6 +43,7 @@ async function request<T>(
   options: RequestInit = {}
 ): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
+    cache: "no-store",
     ...options,
     credentials: "include",
     headers: {

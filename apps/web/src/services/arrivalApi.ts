@@ -48,6 +48,7 @@ async function apiRequest<T>(
   const response = await fetch(
     `/api/arrivals${path}`,
     {
+      cache: "no-store",
       ...options,
       credentials: "include",
       headers: {
