@@ -73,7 +73,7 @@ export async function getArrivals(
   signal?: AbortSignal
 ): Promise<Arrival[]> {
   const data = await apiRequest<{ arrivals: Arrival[] }>(
-    "/",
+    "",
     { signal }
   );
 

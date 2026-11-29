@@ -68,7 +68,7 @@ export async function getEquipment(
   signal?: AbortSignal
 ): Promise<Equipment[]> {
   const data = await request<{ equipment: Equipment[] }>(
-    "/",
+    "",
     { signal }
   );
 
