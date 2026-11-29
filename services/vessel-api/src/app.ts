@@ -13,11 +13,7 @@ import berthRoutes from "./routes/berthRoutes.js";
 import optimizationRoutes from "./routes/optimizationRoutes.js";
 
 export const app = express();
-
-// Render terminates HTTPS at its reverse proxy. Configure before sessions.
-if (process.env.NODE_ENV === "production") {
-  app.set("trust proxy", 1);
-}
+app.set("trust proxy", 1);
 
 // Middleware
 // Browser API calls use the frontend's same-origin /api rewrite in production.
