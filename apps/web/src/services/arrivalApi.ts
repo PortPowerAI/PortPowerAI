@@ -1,3 +1,5 @@
+import { getPublicPortRecords } from "./publicPortApi.ts";
+import type { PortCode } from "./authApi";
 
 export type CargoType =
   | "containers"
@@ -70,8 +72,9 @@ async function apiRequest<T>(
 }
 
 export async function getArrivals(
-  signal?: AbortSignal
+  signal?: AbortSignal, port?: PortCode
 ): Promise<Arrival[]> {
+  if (port) return getPublicPortRecords<Arrival[]>(port, "arrivals", signal);
   const data = await apiRequest<{ arrivals: Arrival[] }>(
     "",
     { signal }
@@ -81,8 +84,9 @@ export async function getArrivals(
 }
 
 export async function getArrivalBerths(
-  signal?: AbortSignal
+  signal?: AbortSignal, port?: PortCode
 ): Promise<Berth[]> {
+  if (port) return getPublicPortRecords<Berth[]>(port, "berths", signal);
   const data = await apiRequest<{ berths: Berth[] }>(
     "/berths",
     { signal }

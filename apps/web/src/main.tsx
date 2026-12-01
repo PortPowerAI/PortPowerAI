@@ -17,6 +17,7 @@ import VesselArrivalsPage from "./pages/VesselArrivalsPage";
 import OperationsDashboard from "./pages/OperationsDashboard";
 import PlanningCalendar from "./pages/PlanningCalendar";
 
+import PortWorkspace from "./components/PortWorkspace";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BerthManagementPage from "./pages/BerthManagementPage";
 
@@ -28,12 +29,12 @@ ReactDOM.createRoot(
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
-        <Route path="/gulfport/berths" element={<ProtectedRoute port="gulfport"><BerthManagementPage port="gulfport" /></ProtectedRoute>} />
-        <Route path="/miami/berths" element={<ProtectedRoute port="miami"><BerthManagementPage port="miami" /></ProtectedRoute>} />
+        <Route path="/gulfport/berths" element={<PortWorkspace key="gulfport" port="gulfport"><BerthManagementPage port="gulfport" /></PortWorkspace>} />
+        <Route path="/miami/berths" element={<PortWorkspace key="miami" port="miami"><BerthManagementPage port="miami" /></PortWorkspace>} />
         {/* Default route */}
         <Route
           path="/"
-          element={<Navigate to="/gulfport" replace />}
+          element={<Navigate to="/miami" replace />}
         />
 
         {/* Login page */}
@@ -66,9 +67,9 @@ ReactDOM.createRoot(
         <Route
           path="/gulfport/equipment"
           element={
-            <ProtectedRoute port="gulfport">
+            <PortWorkspace key="gulfport" port="gulfport">
               <EquipmentManagementPage port="gulfport" />
-            </ProtectedRoute>
+            </PortWorkspace>
           }
         />
 
@@ -76,9 +77,9 @@ ReactDOM.createRoot(
         <Route
           path="/gulfport/arrivals"
           element={
-            <ProtectedRoute port="gulfport">
+            <PortWorkspace key="gulfport" port="gulfport">
               <VesselArrivalsPage port="gulfport" />
-            </ProtectedRoute>
+            </PortWorkspace>
           }
         />
 
@@ -106,9 +107,9 @@ ReactDOM.createRoot(
         <Route
           path="/miami/equipment"
           element={
-            <ProtectedRoute port="miami">
+            <PortWorkspace key="miami" port="miami">
               <EquipmentManagementPage port="miami" />
-            </ProtectedRoute>
+            </PortWorkspace>
           }
         />
 
@@ -116,21 +117,21 @@ ReactDOM.createRoot(
         <Route
           path="/miami/arrivals"
           element={
-            <ProtectedRoute port="miami">
+            <PortWorkspace key="miami" port="miami">
               <VesselArrivalsPage port="miami" />
-            </ProtectedRoute>
+            </PortWorkspace>
           }
         />
 
-        <Route path="/miami/planning" element={<ProtectedRoute port="miami"><PlanningCalendar port="miami" /></ProtectedRoute>} />
-        <Route path="/gulfport/planning" element={<ProtectedRoute port="gulfport"><PlanningCalendar port="gulfport" /></ProtectedRoute>} />
+        <Route path="/miami/planning" element={<PortWorkspace key="miami" port="miami"><PlanningCalendar port="miami" /></PortWorkspace>} />
+        <Route path="/gulfport/planning" element={<PortWorkspace key="gulfport" port="gulfport"><PlanningCalendar port="gulfport" /></PortWorkspace>} />
 
         {/* ========================= */}
         {/* OPERATIONS ROUTES */}
         {/* ========================= */}
 
         {/* Gulfport Operations Demo */}
-        <Route path="/operations" element={<Navigate to="/gulfport/planning" replace />} />
+        <Route path="/operations" element={<Navigate to="/miami/planning" replace />} />
         <Route path="/operations/legacy" element={<ProtectedRoute port="gulfport"><OperationsDashboard /></ProtectedRoute>} />
 
         {/* Vessel Details */}

@@ -11,15 +11,25 @@ export async function loadSchedulingInputs(
   db: Pick<Pool, "connect"> = pool,
   configuration: SchedulingInputConfiguration = {},
 ): Promise<SchedulingInputs> {
+  return loadSnapshot({ managerId }, db, configuration);
+}
+
+export async function loadPublicSchedulingInputs(portCode: "gulfport" | "miami", db: Pick<Pool, "connect"> = pool): Promise<SchedulingInputs> {
+  return loadSnapshot({ portCode }, db, {});
+}
+
+async function loadSnapshot(target: { managerId: string } | { portCode: "gulfport" | "miami" }, db: Pick<Pool, "connect">, configuration: SchedulingInputConfiguration): Promise<SchedulingInputs> {
   validateSchedulingInputConfiguration(configuration);
   const client = await db.connect();
   try {
     await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
-    const assigned = await client.query(`
+    const assigned = "portCode" in target
+      ? await client.query("SELECT id::text AS id, code FROM ports WHERE code = $1", [target.portCode])
+      : await client.query(`
       SELECT p.id::text AS id, p.code FROM port_manager_assignments a
       JOIN users u ON u.id = a.user_id JOIN ports p ON p.id = a.port_id
       WHERE a.user_id = $1 AND u.is_active = TRUE AND u.role = 'port_manager'
-        AND p.code IN ('gulfport', 'miami')`, [managerId]);
+        AND p.code IN ('gulfport', 'miami')`, [target.managerId]);
     if (assigned.rows.length !== 1) throw new SchedulingInputAccessError("Active manager with one assigned port required");
     const port = assigned.rows[0];
     const berths = await client.query(`

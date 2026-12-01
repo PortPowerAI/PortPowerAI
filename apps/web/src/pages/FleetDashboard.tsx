@@ -41,7 +41,6 @@ function RegionalDashboard({ region, view = "map" }: FleetDashboardProps) {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [manager, setManager] = useState<Manager | null>(null);
-  const canManage = manager?.port === region;
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -106,7 +105,7 @@ function RegionalDashboard({ region, view = "map" }: FleetDashboardProps) {
     { label: "Equipment", to: `/${region}/equipment`, active: false },
     { label: "Arrivals", to: `/${region}/arrivals`, active: false },
     { label: "Planning calendar", to: `/${region}/planning`, active: false },
-  ].filter((_, index) => index < 2 || canManage);
+  ];
 
   async function handleLogout() {
     if (loggingOut) return;
@@ -176,7 +175,7 @@ function RegionalDashboard({ region, view = "map" }: FleetDashboardProps) {
         <div className="pp-content">
           <div className="pp-page-heading">
             <div><div className="pp-eyebrow"><span className="pp-eyebrow-line" /> LIVE PORT INTELLIGENCE</div><h1>{view === "map" ? "Command overview" : "Vessel intelligence"}</h1><p>{port.name} · {port.location} · Live AIS observations</p></div>
-            <div className="pp-header-actions"><span className="pp-live-badge"><span className={`pp-live-dot ${error ? "pp-dot-error" : ""}`} />{error ? "FEED ERROR" : "LIVE AIS"}</span>{canManage && <Link className="pp-action-button" to={`/${region}/arrivals`}>View arrivals <span aria-hidden="true">↗</span></Link>}</div>
+            <div className="pp-header-actions"><span className="pp-live-badge"><span className={`pp-live-dot ${error ? "pp-dot-error" : ""}`} />{error ? "FEED ERROR" : "LIVE AIS"}</span><Link className="pp-action-button" to={`/${region}/arrivals`}>View arrivals <span aria-hidden="true">↗</span></Link></div>
           </div>
 
           {logoutError && <div className="pp-alert" role="alert">{logoutError}</div>}
@@ -191,7 +190,7 @@ function RegionalDashboard({ region, view = "map" }: FleetDashboardProps) {
             <div className="pp-stat-card"><div className="pp-stat-label">STALE / UNKNOWN <span>⚑</span></div><div className="pp-stat-value">{loading ? "—" : staleCount}<span className="pp-stat-unit"> vessels</span></div><div className="pp-stat-caption"><span className="pp-mini-dot pp-red" />Check before relying on positions</div></div>
           </div>
 
-          {view === "map" && canManage && <OverviewOperations region={region} />}
+          {view === "map" && <OverviewOperations region={region} />}
 
           {view === "map" && (
           <div className="pp-workspace-grid">
@@ -204,14 +203,14 @@ function RegionalDashboard({ region, view = "map" }: FleetDashboardProps) {
             </section>
 
             <div className="pp-side-panels">
-              {canManage && <section className="pp-panel pp-quick-panel"><div className="pp-panel-header"><div><div className="pp-panel-kicker">CONTROL CENTER</div><h2>Quick access</h2></div></div>
+              <section className="pp-panel pp-quick-panel"><div className="pp-panel-header"><div><div className="pp-panel-kicker">CONTROL CENTER</div><h2>Quick access</h2></div></div>
                 <div className="pp-quick-links">
                   <Link to={`/${region}/berths`}><span className="pp-quick-icon">▥</span><span><strong>Berth management</strong><small>Inventory & availability</small></span><span>↗</span></Link>
                   <Link to={`/${region}/equipment`}><span className="pp-quick-icon">▤</span><span><strong>Equipment fleet</strong><small>Assets & maintenance</small></span><span>↗</span></Link>
                   <Link to={`/${region}/arrivals`}><span className="pp-quick-icon">↗</span><span><strong>Vessel arrivals</strong><small>Plan incoming calls</small></span><span>↗</span></Link>
                   <Link to={`/${region}/planning`}><span className="pp-quick-icon">▦</span><span><strong>Planning calendar</strong><small>Day · Week · Month · Year + optimizer</small></span><span>↗</span></Link>
                 </div>
-              </section>}
+              </section>
               <section className="pp-panel pp-intelligence-panel"><div className="pp-panel-kicker">OPERATIONS INTELLIGENCE</div><h2>Smarter decisions, next.</h2><p>We're connecting berth schedules, equipment availability and vessel arrivals to a constraint-aware optimizer.</p><span className="pp-coming-soon">OPTIMIZER · IN DEVELOPMENT</span></section>
             </div>
           </div>

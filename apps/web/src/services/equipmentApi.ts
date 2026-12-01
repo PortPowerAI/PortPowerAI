@@ -1,3 +1,5 @@
+import { getPublicPortRecords } from "./publicPortApi.ts";
+import type { PortCode } from "./authApi";
 
 export type EquipmentType =
   | "forklift"
@@ -65,8 +67,9 @@ async function request<T>(
 }
 
 export async function getEquipment(
-  signal?: AbortSignal
+  signal?: AbortSignal, port?: PortCode
 ): Promise<Equipment[]> {
+  if (port) return getPublicPortRecords<Equipment[]>(port, "equipment", signal);
   const data = await request<{ equipment: Equipment[] }>(
     "",
     { signal }

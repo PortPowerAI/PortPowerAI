@@ -78,9 +78,9 @@ export default function PlanningCalendar({port}:{port:PortCode}) {
     let active=true;
     const controller=new AbortController();
     setLoading(true);setError(null);setSnapshot(null);setRunResult(null);setRunScope(null);
-    fetch("/api/optimization/inputs",{credentials:"include",signal:controller.signal,cache:"no-store"})
+    fetch(`/api/ports/${port}/planning`,{credentials:"include",signal:controller.signal,cache:"no-store"})
       .then(async response => {const result:unknown=await response.json();if(!response.ok){const obj=result as {error?:{message?:string}};throw new Error(obj.error?.message??`Unable to load planning inputs (${response.status})`);}return result as SchedulingInputs;})
-      .then(data=>{if(!active)return;if(data.port.code!==port)throw Error("The session is assigned to another port.");setSnapshot(data);})
+      .then(data=>{if(!active)return;if(data.port.code!==port)throw Error("Planning data belongs to another port.");setSnapshot(data);})
       .catch(err=>{if(active)setError(err instanceof Error?err.message:"Unable to load planning inputs");})
       .finally(()=>{if(active)setLoading(false);});
     return ()=>{active=false;controller.abort();};

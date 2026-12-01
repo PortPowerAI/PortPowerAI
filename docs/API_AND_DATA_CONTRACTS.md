@@ -249,3 +249,21 @@ compare(a: SimulationResult, b: SimulationResult): {
 
 ## 6. Versioning decisions
 Changes to `PortScenario`, `SimulationResult`, units or calculation semantics require version bump and fixture/test update. Freeze v1 contracts before parallel development.
+
+## Public port viewing (FE-01 follow-up)
+
+The default frontend route opens Miami. Both ports expose anonymous read-only
+`GET /api/ports/:port/berths`, `/equipment`, `/arrivals`, and `/planning`.
+Only `miami` and `gulfport` are accepted; unknown ports return 404 and query
+overrides return 400. Inventory responses retain the existing field shapes;
+planning reuses the validated scheduling snapshot and read-only transaction.
+No values are inferred or seeded. Storage failures return sanitized 503 responses;
+invalid planning records return 422 with issues. Public viewing includes stored
+arrival notes and planning records. These remain manager-entered assumptions,
+not verified port-authority data.
+
+Existing manager endpoints and write authorization remain unchanged. Anonymous
+POST/PATCH requests cannot save records; writes derive port ownership from the
+session, never the public URL or dropdown. Frontend forms are disabled for
+visitors and managers viewing another port. Local schedule previews are read-only
+and available to visitors. No shared core contract changes.

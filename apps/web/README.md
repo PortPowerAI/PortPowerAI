@@ -1,9 +1,11 @@
 # React + TypeScript + Vite
 
-PortPower dashboards: `/` redirects to `/gulfport`; `/gulfport` and `/miami`
+PortPower dashboards: `/` redirects to `/miami`; `/gulfport` and `/miami`
 use the shared public region-specific fleet dashboard without login. The port
 dropdown switches between Gulfport and Miami. Visitors see Manager Login;
-management pages and operating records require the assigned-port manager session. `/vessels/:mmsi` retains vessel
+berths, equipment, arrivals, planning and operating records are publicly viewable.
+Edits and saves require the assigned-port manager session. Public reads use
+`/api/ports/:port/{berths,equipment,arrivals,planning}`. `/vessels/:mmsi` retains vessel
 intelligence and historical movement. Port switches reset dashboard state and
 cancel pending requests. Each dashboard also checks coordinates against the
 backend monitoring rectangle before showing observations.

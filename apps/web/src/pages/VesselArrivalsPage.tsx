@@ -1,3 +1,4 @@
+import { useCanEditPort } from "../components/portEditAccess";
 
 import {
     useEffect,
@@ -69,7 +70,8 @@ import {
   export default function VesselArrivalsPage({
     port,
   }: Props) {
-    const portName =
+    const canEdit = useCanEditPort();
+  const portName =
       port === "gulfport"
         ? "Port of Gulfport"
         : "PortMiami";
@@ -102,8 +104,8 @@ import {
       setError(null);
   
       Promise.all([
-        getArrivals(controller.signal),
-        getArrivalBerths(controller.signal),
+        getArrivals(controller.signal, port),
+        getArrivalBerths(controller.signal, port),
       ])
         .then(([savedArrivals, savedBerths]) => {
           if (controller.signal.aborted) return;
@@ -133,6 +135,7 @@ import {
       event: FormEvent<HTMLFormElement>
     ) {
       event.preventDefault();
+    if (!canEdit) return;
       setError(null);
       setSuccess(null);
   
@@ -348,7 +351,7 @@ import {
               workload.
             </p>
   
-            <form
+            <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><form
               onSubmit={handleSubmit}
               style={{
                 display: "grid",
@@ -523,7 +526,7 @@ import {
                   ? "Saving..."
                   : "Save Vessel Arrival"}
               </button>
-            </form>
+            </form></fieldset>
           </section>
   
           <section className="pp-arrivals-card" style={cardStyle}>

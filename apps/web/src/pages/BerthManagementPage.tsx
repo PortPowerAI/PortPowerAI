@@ -1,3 +1,4 @@
+import { useCanEditPort } from "../components/portEditAccess";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import type { PortCode } from "../services/authApi";
@@ -5,6 +6,7 @@ import { BERTH_STATUSES, getBerths, updateBerth, parseBerthCapacity, type Manage
 import "./BerthManagementPage.css";
 
 function BerthEditor({ berth, onSaved }: { berth: ManagedBerth; onSaved: (berth: ManagedBerth) => void }) {
+  const canEdit = useCanEditPort();
   const [status, setStatus] = useState<BerthStatus>(berth.status);
   const [length, setLength] = useState(String(berth.max_length_m ?? ""));
   const [draft, setDraft] = useState(String(berth.max_draft_m ?? ""));
@@ -14,7 +16,7 @@ function BerthEditor({ berth, onSaved }: { berth: ManagedBerth; onSaved: (berth:
   const dirty = status !== berth.status || length !== String(berth.max_length_m ?? "") || draft !== String(berth.max_draft_m ?? "");
 
   async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(null); setSaved(false);
+    event.preventDefault(); if (!canEdit) return; setError(null); setSaved(false);
     try {
       const max_length_m = parseBerthCapacity(length, 99999999.99);
       const max_draft_m = parseBerthCapacity(draft, 999999.99);
@@ -31,7 +33,7 @@ function BerthEditor({ berth, onSaved }: { berth: ManagedBerth; onSaved: (berth:
     <header><div><p>Berth {berth.berth_number}</p><h2>{berth.name}</h2></div>
       <span className={`berth-status berth-status-${berth.status}`}>{berth.status}</span></header>
     <form onSubmit={event => void save(event)}>
-      <fieldset disabled={saving}>
+      <fieldset disabled={saving || !canEdit}>
         <legend className="sr-only">Edit {berth.name}</legend>
         <label htmlFor={`status-${berth.id}`}>Status</label>
         <select id={`status-${berth.id}`} value={status} onChange={e => { setStatus(e.target.value as BerthStatus); setSaved(false); }}>
@@ -63,11 +65,11 @@ function PortBerths({ port }: { port: PortCode }) {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true); setError(null);
-    getBerths(controller.signal).then(result => { if (!controller.signal.aborted) setBerths(result); })
+    getBerths(controller.signal, port).then(result => { if (!controller.signal.aborted) setBerths(result); })
       .catch(err => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Unable to load berths."); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [retry]);
+  }, [retry, port]);
 
   return <main className="berth-page">
     <nav aria-label="Dashboard navigation">
@@ -75,13 +77,13 @@ function PortBerths({ port }: { port: PortCode }) {
       <Link to={`/${port}/equipment`}>Equipment</Link><Link to={`/${port}/arrivals`}>Vessel Arrivals</Link>
       <Link to={`/${port}/berths`} aria-current="page">Berths</Link>
     </nav>
-    <h1>Berth Management</h1><p>{port === "gulfport" ? "Port of Gulfport" : "PortMiami"} · assigned-port inventory</p>
+    <h1>Berth Management</h1><p>{port === "gulfport" ? "Port of Gulfport" : "PortMiami"} · port inventory</p>
     <p>Review berth status and known vessel limits. These are planning records, not verified port-authority specifications or real-time AIS occupancy. Demonstration values are assumptions.</p>
     {loading && <p role="status">Loading berths…</p>}
     {error && <div role="alert"><p className="berth-error">{error}</p><Link to="/login">Sign in</Link>{" "}<button onClick={() => setRetry(v => v + 1)}>Retry</button></div>}
     {!loading && !error && <>
       <p>{berths.length} berths registered. Each berth saves separately.</p>
-      {berths.length === 0 ? <section><h2>No berths registered</h2><p>No berth records are available for your assigned port. Contact your administrator to register them.</p></section> :
+      {berths.length === 0 ? <section><h2>No berths registered</h2><p>No berth records are available for this port. Contact your administrator to register them.</p></section> :
         <div className="berth-grid">{berths.map(berth => <BerthEditor key={String(berth.id)} berth={berth} onSaved={saved => setBerths(rows => rows.map(row => String(row.id) === String(saved.id) ? saved : row))} />)}</div>}
     </>}
   </main>;

@@ -1,3 +1,4 @@
+import { useCanEditPort } from "../components/portEditAccess";
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -61,6 +62,7 @@ function getTypeLabel(type: EquipmentType) {
 export default function EquipmentManagementPage({
   port,
 }: Props) {
+  const canEdit = useCanEditPort();
   const portName =
     port === "gulfport"
       ? "Port of Gulfport"
@@ -101,7 +103,7 @@ export default function EquipmentManagementPage({
     setLoading(true);
     setError(null);
 
-    getEquipment(controller.signal)
+    getEquipment(controller.signal, port)
       .then(setEquipment)
       .catch((err) => {
         if (!controller.signal.aborted) {
@@ -125,6 +127,7 @@ export default function EquipmentManagementPage({
     event: React.FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
+    if (!canEdit) return;
 
     setError(null);
     setSuccess(null);
@@ -185,7 +188,7 @@ export default function EquipmentManagementPage({
     item: Equipment,
     status: EquipmentStatus
   ) {
-    if (item.status === status) return;
+    if (!canEdit || item.status === status) return;
 
     setError(null);
     setSuccess(null);
@@ -313,7 +316,7 @@ export default function EquipmentManagementPage({
             </p>
           </div>
 
-          <form
+          <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}><form
             onSubmit={handleAddEquipment}
             className="equipment-form"
           >
@@ -402,7 +405,7 @@ export default function EquipmentManagementPage({
                 ? "Saving..."
                 : "+ Add Equipment"}
             </button>
-          </form>
+          </form></fieldset>
         </section>
 
         {/* Inventory list */}
@@ -494,7 +497,7 @@ export default function EquipmentManagementPage({
                           aria-label={`Change status for ${item.equipment_code}`}
                           value={item.status}
                           disabled={
-                            updatingId ===
+                            !canEdit || updatingId ===
                             String(item.id)
                           }
                           onChange={(event) =>

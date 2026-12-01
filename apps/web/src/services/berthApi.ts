@@ -1,3 +1,5 @@
+import { getPublicPortRecords } from "./publicPortApi.ts";
+import type { PortCode } from "./authApi";
 import type { Berth } from "./arrivalApi";
 
 export const BERTH_STATUSES = ["available", "occupied", "maintenance", "closed"] as const;
@@ -13,7 +15,8 @@ async function request<T>(path: string, options: RequestInit): Promise<T> {
   return data as T;
 }
 
-export async function getBerths(signal?: AbortSignal): Promise<ManagedBerth[]> {
+export async function getBerths(signal?: AbortSignal, port?: PortCode): Promise<ManagedBerth[]> {
+  if (port) return getPublicPortRecords<ManagedBerth[]>(port, "berths", signal);
   return (await request<{ berths: ManagedBerth[] }>("", { signal })).berths;
 }
 

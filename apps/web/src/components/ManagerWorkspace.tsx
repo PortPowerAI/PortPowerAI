@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import type { PortCode } from "../services/authApi";
+import type { Manager, PortCode } from "../services/authApi";
 import { logout } from "../services/authApi";
 import "../pages/FleetDashboard.css";
 import "./ManagementTheme.css";
 
 /** Keep the same navigation geometry as the live AIS dashboard on manager pages. */
-export default function ManagerWorkspace({ port, children }: { port: PortCode; children: React.ReactNode }) {
+export default function ManagerWorkspace({ port, children, manager, onLogout }: { port: PortCode; children: React.ReactNode; manager?: Manager | null; onLogout?: () => void }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -29,7 +29,8 @@ export default function ManagerWorkspace({ port, children }: { port: PortCode; c
     setLogoutError(null);
     try {
       await logout();
-      navigate("/login", { replace: true });
+      if (onLogout) onLogout();
+      else navigate("/login", { replace: true });
     } catch (err) {
       setLogoutError(err instanceof Error ? err.message : "Unable to log out.");
     } finally {
@@ -48,14 +49,15 @@ export default function ManagerWorkspace({ port, children }: { port: PortCode; c
         </Link>)}
       </nav>
       <div className="pp-sidebar-heading pp-second-heading">PORT CONTEXT</div>
+      <label className="pp-port-selector">Switch port<select value={port} onChange={event => navigate(location.pathname.replace(`/${port}`, `/${event.target.value}`))}><option value="gulfport">Gulfport</option><option value="miami">Miami</option></select></label>
       <div className="pp-port-identity"><span className="pp-location-dot" /><div><strong>{portName}</strong><small>{portLocation}</small></div></div>
       <div className="pp-sidebar-bottom">
         <div className="pp-system-status"><span className="pp-live-dot" />Port operations workspace</div>
-        <button className="pp-logout" type="button" onClick={() => void signOut()} disabled={loggingOut}>{loggingOut ? "Signing out…" : "↪  Sign out"}</button>
+        {manager || !onLogout ? <button className="pp-logout" type="button" onClick={() => void signOut()} disabled={loggingOut}>{loggingOut ? "Signing out…" : "↪  Sign out"}</button> : <Link className="pp-logout" to="/login">Manager Login</Link>}
       </div>
     </aside>
     <div className="pp-main">
-      <header className="pp-topbar"><div className="pp-breadcrumb">PORT OPERATIONS <span>/</span> {portName.toUpperCase()} <span>/</span> {(active?.label ?? "MANAGEMENT").toUpperCase()}</div><div className="pp-topbar-right"><span className="pp-user-avatar" title="Port manager">PM</span></div></header>
+      <header className="pp-topbar"><div className="pp-breadcrumb">PORT OPERATIONS <span>/</span> {portName.toUpperCase()} <span>/</span> {(active?.label ?? "MANAGEMENT").toUpperCase()}</div><div className="pp-topbar-right"><span className="pp-user-avatar" title={manager ? "Port manager" : "Visitor"}>{manager ? "PM" : "V"}</span></div></header>
       <div className="pp-managed-content">
         {logoutError && <div role="alert" className="pp-alert">{logoutError}</div>}
         {children}

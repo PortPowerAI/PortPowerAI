@@ -22,7 +22,7 @@ export default function OverviewOperations({ region }: { region: MonitoringRegio
     setLoading(true);
     setData(initial);
     setErrors({});
-    Promise.allSettled([getBerths(controller.signal), getEquipment(controller.signal), getArrivals(controller.signal)]).then(results => {
+    Promise.allSettled([getBerths(controller.signal, region), getEquipment(controller.signal, region), getArrivals(controller.signal, region)]).then(results => {
       if (!active) return;
       const next: Snapshot = { ...initial };
       const fail: Errors = {};
@@ -65,7 +65,7 @@ export default function OverviewOperations({ region }: { region: MonitoringRegio
   ];
 
   return <div className="ov-operations">
-    <div className="ov-section-heading"><div><span className="ov-kicker">PORT OPERATIONS · MANAGER RECORDS</span><h2>Operational snapshot</h2><p>Berth inventory, equipment status and planned arrivals from your assigned port.</p></div><button type="button" onClick={()=>setRefresh(n=>n+1)} disabled={loading}>↻ {loading ? "Loading…" : "Refresh"}</button></div>
+    <div className="ov-section-heading"><div><span className="ov-kicker">PORT OPERATIONS · MANAGER RECORDS</span><h2>Operational snapshot</h2><p>Berth inventory, equipment status and planned arrivals for the selected port.</p></div><button type="button" onClick={()=>setRefresh(n=>n+1)} disabled={loading}>↻ {loading ? "Loading…" : "Refresh"}</button></div>
     <div className="ov-metrics">
       {counts.map(card=><Link to={card.link} key={card.label} className="ov-metric"><span>{card.label}</span><strong>{card.value}</strong><small>{loading ? "Retrieving records…" : card.note}</small></Link>)}
     </div>

@@ -10,6 +10,7 @@ import operationsRoutes from "./routes/operationsRoutes.js";
 import equipmentRoutes from "./routes/equipmentRoutes.js";
 import arrivalRoutes from "./routes/arrivalRoutes.js";
 import berthRoutes from "./routes/berthRoutes.js";
+import publicPortRoutes from "./routes/publicPortRoutes.js";
 import optimizationRoutes from "./routes/optimizationRoutes.js";
 
 export const app = express();
@@ -24,6 +25,9 @@ app.use("/api", (_req, res, next) => {
   res.setHeader("Cache-Control", "private, no-store");
   next();
 });
+
+// Public, read-only port records do not depend on session storage.
+app.use("/api/ports", publicPortRoutes);
 
 // PostgreSQL-backed sessions
 app.use(sessionMiddleware);
