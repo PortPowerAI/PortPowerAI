@@ -6,7 +6,7 @@ import VesselMap from "../components/VesselMap";
 import { MONITORING_REGIONS, isInMonitoringRegion } from "../utils/monitoringRegions";
 import { getVesselFreshness, formatLastReceived } from "../utils/vesselFreshness";
 import { fetchVessels, type Vessel, type MonitoringRegion } from "../services/vesselApi";
-import { logout } from "../services/authApi";
+import { getCurrentManager, type Manager, logout } from "../services/authApi";
 import "./FleetDashboard.css";
 
 type DashboardView = "map" | "list";
@@ -40,11 +40,22 @@ function RegionalDashboard({ region, view = "map" }: FleetDashboardProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [manager, setManager] = useState<Manager | null>(null);
+  const canManage = manager?.port === region;
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
   const [, setClockTick] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    // Session lookup enhances the public dashboard; failure never blocks AIS.
+    void getCurrentManager().then(current => {
+      if (active) setManager(current);
+    }).catch(() => { if (active) setManager(null); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -95,7 +106,7 @@ function RegionalDashboard({ region, view = "map" }: FleetDashboardProps) {
     { label: "Equipment", to: `/${region}/equipment`, active: false },
     { label: "Arrivals", to: `/${region}/arrivals`, active: false },
     { label: "Planning calendar", to: `/${region}/planning`, active: false },
-  ];
+  ].filter((_, index) => index < 2 || canManage);
 
   async function handleLogout() {
     if (loggingOut) return;
@@ -103,7 +114,7 @@ function RegionalDashboard({ region, view = "map" }: FleetDashboardProps) {
     setLogoutError(null);
     try {
       await logout();
-      navigate("/login", { replace: true });
+      setManager(null);
     } catch (err) {
       setLogoutError(err instanceof Error ? err.message : "Unable to log out.");
     } finally {
@@ -142,24 +153,30 @@ function RegionalDashboard({ region, view = "map" }: FleetDashboardProps) {
         </nav>
 
         <div className="pp-sidebar-heading pp-second-heading">PORT CONTEXT</div>
+        <label className="pp-port-selector" htmlFor="dashboard-port">Switch port
+          <select id="dashboard-port" value={region} onChange={event => navigate(`/${event.target.value}${view === "list" ? "/vessels" : ""}`)}>
+            <option value="gulfport">Gulfport</option>
+            <option value="miami">Miami</option>
+          </select>
+        </label>
         <div className="pp-port-identity"><span className="pp-location-dot" /><div><strong>{port.name}</strong><small>{port.location}</small></div></div>
 
         <div className="pp-sidebar-bottom">
           <div className="pp-system-status"><span className={`pp-live-dot ${error ? "pp-dot-error" : ""}`} />{error ? "Feed unavailable" : loading ? "Connecting to AIS…" : "AIS feed connected"}</div>
-          <button type="button" className="pp-logout" onClick={() => void handleLogout()} disabled={loggingOut}>{loggingOut ? "Signing out…" : "↪  Sign out"}</button>
+          {manager ? <button type="button" className="pp-logout" onClick={() => void handleLogout()} disabled={loggingOut}>{loggingOut ? "Signing out…" : "↪  Sign out"}</button> : <Link className="pp-logout" to="/login">Manager Login</Link>}
         </div>
       </aside>
 
       <main className="pp-main">
         <header className="pp-topbar">
           <div className="pp-breadcrumb">PORT OPERATIONS <span>/</span> {port.name.toUpperCase()} <span>/</span> {view === "map" ? "OVERVIEW" : "VESSELS"}</div>
-          <div className="pp-topbar-right"><span className="pp-topbar-clock">Updated {lastRefresh ? lastRefresh.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—"}</span><span className="pp-user-avatar" title="Port manager">PM</span></div>
+          <div className="pp-topbar-right"><span className="pp-topbar-clock">Updated {lastRefresh ? lastRefresh.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—"}</span><span className="pp-user-avatar" title={manager ? "Port manager" : "Visitor"}>{manager ? "PM" : "V"}</span></div>
         </header>
 
         <div className="pp-content">
           <div className="pp-page-heading">
             <div><div className="pp-eyebrow"><span className="pp-eyebrow-line" /> LIVE PORT INTELLIGENCE</div><h1>{view === "map" ? "Command overview" : "Vessel intelligence"}</h1><p>{port.name} · {port.location} · Live AIS observations</p></div>
-            <div className="pp-header-actions"><span className="pp-live-badge"><span className={`pp-live-dot ${error ? "pp-dot-error" : ""}`} />{error ? "FEED ERROR" : "LIVE AIS"}</span><Link className="pp-action-button" to={`/${region}/arrivals`}>View arrivals <span aria-hidden="true">↗</span></Link></div>
+            <div className="pp-header-actions"><span className="pp-live-badge"><span className={`pp-live-dot ${error ? "pp-dot-error" : ""}`} />{error ? "FEED ERROR" : "LIVE AIS"}</span>{canManage && <Link className="pp-action-button" to={`/${region}/arrivals`}>View arrivals <span aria-hidden="true">↗</span></Link>}</div>
           </div>
 
           {logoutError && <div className="pp-alert" role="alert">{logoutError}</div>}
@@ -174,7 +191,7 @@ function RegionalDashboard({ region, view = "map" }: FleetDashboardProps) {
             <div className="pp-stat-card"><div className="pp-stat-label">STALE / UNKNOWN <span>⚑</span></div><div className="pp-stat-value">{loading ? "—" : staleCount}<span className="pp-stat-unit"> vessels</span></div><div className="pp-stat-caption"><span className="pp-mini-dot pp-red" />Check before relying on positions</div></div>
           </div>
 
-          {view === "map" && <OverviewOperations region={region} />}
+          {view === "map" && canManage && <OverviewOperations region={region} />}
 
           {view === "map" && (
           <div className="pp-workspace-grid">
@@ -187,14 +204,14 @@ function RegionalDashboard({ region, view = "map" }: FleetDashboardProps) {
             </section>
 
             <div className="pp-side-panels">
-              <section className="pp-panel pp-quick-panel"><div className="pp-panel-header"><div><div className="pp-panel-kicker">CONTROL CENTER</div><h2>Quick access</h2></div></div>
+              {canManage && <section className="pp-panel pp-quick-panel"><div className="pp-panel-header"><div><div className="pp-panel-kicker">CONTROL CENTER</div><h2>Quick access</h2></div></div>
                 <div className="pp-quick-links">
                   <Link to={`/${region}/berths`}><span className="pp-quick-icon">▥</span><span><strong>Berth management</strong><small>Inventory & availability</small></span><span>↗</span></Link>
                   <Link to={`/${region}/equipment`}><span className="pp-quick-icon">▤</span><span><strong>Equipment fleet</strong><small>Assets & maintenance</small></span><span>↗</span></Link>
                   <Link to={`/${region}/arrivals`}><span className="pp-quick-icon">↗</span><span><strong>Vessel arrivals</strong><small>Plan incoming calls</small></span><span>↗</span></Link>
                   <Link to={`/${region}/planning`}><span className="pp-quick-icon">▦</span><span><strong>Planning calendar</strong><small>Day · Week · Month · Year + optimizer</small></span><span>↗</span></Link>
                 </div>
-              </section>
+              </section>}
               <section className="pp-panel pp-intelligence-panel"><div className="pp-panel-kicker">OPERATIONS INTELLIGENCE</div><h2>Smarter decisions, next.</h2><p>We're connecting berth schedules, equipment availability and vessel arrivals to a constraint-aware optimizer.</p><span className="pp-coming-soon">OPTIMIZER · IN DEVELOPMENT</span></section>
             </div>
           </div>

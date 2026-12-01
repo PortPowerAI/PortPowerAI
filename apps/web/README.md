@@ -1,7 +1,9 @@
 # React + TypeScript + Vite
 
 PortPower dashboards: `/` redirects to `/gulfport`; `/gulfport` and `/miami`
-use the shared region-specific fleet dashboard. `/vessels/:mmsi` retains vessel
+use the shared public region-specific fleet dashboard without login. The port
+dropdown switches between Gulfport and Miami. Visitors see Manager Login;
+management pages and operating records require the assigned-port manager session. `/vessels/:mmsi` retains vessel
 intelligence and historical movement. Port switches reset dashboard state and
 cancel pending requests. Each dashboard also checks coordinates against the
 backend monitoring rectangle before showing observations.
@@ -42,3 +44,8 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+Dashboard browser regression tests: from `apps/web`, run `npx playwright install chromium`
+once, then `npm run test:e2e`. Tests start Vite and mock API responses with visibly
+synthetic fixtures; no backend or database is needed. To use an existing Chromium
+browser, set `PLAYWRIGHT_EXECUTABLE_PATH` to its executable path.

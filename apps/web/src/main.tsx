@@ -50,12 +50,7 @@ ReactDOM.createRoot(
         <Route
           path="/gulfport"
           element={
-            <ProtectedRoute port="gulfport">
-              <FleetDashboard
-                region="gulfport"
-                view="map"
-              />
-            </ProtectedRoute>
+            <FleetDashboard region="gulfport" view="map" />
           }
         />
 
@@ -63,12 +58,7 @@ ReactDOM.createRoot(
         <Route
           path="/gulfport/vessels"
           element={
-            <ProtectedRoute port="gulfport">
-              <FleetDashboard
-                region="gulfport"
-                view="list"
-              />
-            </ProtectedRoute>
+            <FleetDashboard region="gulfport" view="list" />
           }
         />
 
@@ -100,12 +90,7 @@ ReactDOM.createRoot(
         <Route
           path="/miami"
           element={
-            <ProtectedRoute port="miami">
-              <FleetDashboard
-                region="miami"
-                view="map"
-              />
-            </ProtectedRoute>
+            <FleetDashboard region="miami" view="map" />
           }
         />
 
@@ -113,12 +98,7 @@ ReactDOM.createRoot(
         <Route
           path="/miami/vessels"
           element={
-            <ProtectedRoute port="miami">
-              <FleetDashboard
-                region="miami"
-                view="list"
-              />
-            </ProtectedRoute>
+            <FleetDashboard region="miami" view="list" />
           }
         />
 
